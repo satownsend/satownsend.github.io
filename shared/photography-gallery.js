@@ -97,7 +97,6 @@ async function loadData(){
     renderGrid();
     renderStats();
     refreshGallery();
-    document.dispatchEvent(new Event('photo-gallery-loaded'));
   } catch(e){
     console.error(e);
     setSyncStatus('failed to load data', 'err');
@@ -401,6 +400,7 @@ function refreshGallery(){
   } else {
     panel.style.display = 'none';
   }
+  document.dispatchEvent(new Event('photo-gallery-loaded'));
 }
 
 $('#galleryPrev').onclick = ()=> advanceGallery(-1);
@@ -1015,6 +1015,7 @@ async function saveLbField(){
   await updatePhotoRow(sp);
   state.photos = state.photos.filter(row=>PhotoSections.includes(row,CAT_PAGE));
   buildCategoryChips(); buildCatDatalist(); buildSubDatalist(sp.category); renderGrid(); renderStats();
+  document.dispatchEvent(new Event('photo-gallery-loaded'));
 }
 $('#lightboxTitle').addEventListener('change', saveLbField);
 $('#lightboxCategory').addEventListener('change', saveLbField);

@@ -1,0 +1,16 @@
+.cat-memories { margin: 24px 0; }
+.cat-memories h2 { margin: 0 0 10px; }
+.cat-memories > p { color: var(--muted); }
+.cat-memories-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px;
+}
+.cat-memory {
+  min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  background: var(--panel); overflow-wrap: anywhere;
+}
+.cat-memory a { display: block; color: inherit; }
+.cat-memory a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.cat-memory img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--panel2); }
+.cat-memory-copy { padding: 12px; }
+.cat-memory-copy h3 { margin: 0 0 4px; }
+.cat-memory-date { margin: 0; color: var(--muted); }

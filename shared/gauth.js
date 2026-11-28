@@ -61,7 +61,10 @@
     const cats = /^\/cats\/?$/.test(location.pathname);
     const callbackPath = cats ? '/photography/' : location.pathname;
     const returnTo = cats ? '/cats/' + location.search + location.hash : '';
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, created: Date.now(), path: callbackPath, returnTo }));
+    const query = new URLSearchParams(location.search);
+    const recordLink = ['record','photo','sighting'].some(name => query.has(name))
+      ? {search:location.search,hash:location.hash} : null;
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({ state, created: Date.now(), path: callbackPath, returnTo, recordLink }));
     const params = new URLSearchParams(Object.assign({
       client_id: CLIENT_ID,
       redirect_uri: location.origin + callbackPath,
@@ -92,6 +95,12 @@
     if (!matched || (at && (!Number.isFinite(expires) || expires <= 0 || p.get('token_type')?.toLowerCase() !== 'bearer'))){
       try { sessionStorage.setItem(FAILED_FLAG, '1'); } catch(e){}
       return 'error';
+    }
+    // Restore the link only after validating the same-tab OAuth response.
+    const link = pending.recordLink;
+    if(link && typeof link.search === 'string' && link.search.startsWith('?')){
+      const hash = typeof link.hash === 'string' && link.hash.startsWith('#') ? link.hash : '';
+      history.replaceState(null,'',location.origin + location.pathname + link.search + hash);
     }
     if (at && !err){
       store(at, expires);

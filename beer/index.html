@@ -96,6 +96,8 @@ body.view-only #lightboxCaption{display:none!important}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Scott's Yard">
 <link rel="stylesheet" href="/shared/readability.css?v=1">
+<link rel="stylesheet" href="/shared/record-links.css">
+<script src="/shared/record-links.js"></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -342,7 +344,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
-<script src="/shared/gauth.js"></script>
+<script src="/shared/gauth.js?v=record-links-1"></script>
 <script src="/shared/media-storage.js"></script>
 <script>
 /* ── Helpers ── */
@@ -808,6 +810,7 @@ function openInfo(id){
   state._currentBrewId = id;
 
   $('#infoOverlay').classList.add('open');
+  recordLinks.showRecord(id);
   $('#infoOverlay').scrollTop = 0;
   document.body.style.overflow = 'hidden';
 }
@@ -1391,6 +1394,7 @@ $('#infoPhotos').addEventListener('click', e=>{
 function showLightboxIdx(){
   const photos = state._lightboxPhotos || [];
   const ph = photos[lightboxIdx]; if (!ph) return;
+  recordLinks.showPhoto(ph.key);
   $('#lightboxImg').src = r2PublicUrl(ph.key);
   $('#lightboxDate').textContent = ph.date || '';
   $('#lightboxCaption').value = ph.caption || '';
@@ -1519,6 +1523,32 @@ openSettings = function(){
 };
 
 /* ── Init ── */
+const recordLinks = RecordLinks.init({
+  recordModal:$('#infoOverlay'), recordAnchor:$('#infoName'),
+  photoModal:$('#lightbox'), photoAnchor:$('#lightboxDate'),
+  recordOpen:() => $('#infoOverlay').classList.contains('open'),
+  photoOpen:() => $('#lightbox').style.display === 'flex',
+  closeRecord:closeInfo,
+  closePhoto:() => {$('#lightbox').style.display = 'none';},
+  openRecord(id){
+    if(!state.brews.some(row => row.id === id)) return false;
+    openInfo(id);
+    return true;
+  },
+  findPhoto(key){
+    const photo = state.photos.find(row => row.key === key);
+    if(!photo || !state.brews.some(row => row.id === photo.brew_id)) return null;
+    const photos = state.photos.filter(row => row.key && row.brew_id === photo.brew_id);
+    return {photo,photos,index:photos.indexOf(photo)};
+  },
+  openPhoto({photo,photos,index}){
+    state._currentBrewId = photo.brew_id;
+    state._lightboxPhotos = photos;
+    lightboxIdx = index;
+    $('#lightbox').style.display = 'flex';
+    showLightboxIdx();
+  },
+});
 GAuth.handleReturn();
 const savedTheme = localStorage.getItem(THEME_KEY);
 if(savedTheme && savedTheme !== 'default') applyTheme(savedTheme);
@@ -1526,7 +1556,7 @@ if(!GAuth.trySilent()){
   refreshGsStatus();
 
   loadFeaturedKey();
-  loadData().then(refreshGsStatus);
+  loadData().then(() => {refreshGsStatus(); recordLinks.start();});
 }
 </script>
 </body>

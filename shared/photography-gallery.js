@@ -987,6 +987,7 @@ function showLightbox(){
   $('#lightboxHideFromGallery').checked = !!(canonical && canonical.hideFromGallery);
   updateFeatureBtn(p, vid);
   $('#lightbox').style.display = 'flex';
+  recordLinks.showPhoto(p.key);
 }
 function closeLightbox(){
   $('#lightboxVideo').pause();
@@ -1099,10 +1100,24 @@ $('#r2TestBtn').onclick = async ()=>{
 /* ── Init ── */
 const savedTheme = localStorage.getItem(THEME_KEY);
 if(savedTheme && savedTheme !== 'default') applyTheme(savedTheme);
+const recordLinks = RecordLinks.init({
+  photoModal:$('#lightbox'), photoAnchor:$('#lightboxDate'),
+  photoOpen:() => $('#lightbox').style.display === 'flex', closePhoto:closeLightbox,
+  findPhoto(key){
+    const photos = state.photos.slice();
+    const index = photos.findIndex(p => p.key === key);
+    return index < 0 ? null : {photos,index};
+  },
+  openPhoto({photos,index}){
+    _lbPhotos = photos;
+    _lbIdx = index;
+    showLightbox();
+  },
+});
 GAuth.handleReturn();
 if(!GAuth.trySilent()){
   refreshGsStatus();
 
   loadFeaturedKey();
-  loadData();
+  loadData().then(() => recordLinks.start());
 }

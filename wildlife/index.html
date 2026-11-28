@@ -157,6 +157,8 @@ body.view-only #lightboxCaption{display:none!important}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Scott's Yard">
 <link rel="stylesheet" href="/shared/readability.css?v=1">
+<link rel="stylesheet" href="/shared/record-links.css">
+<script src="/shared/record-links.js"></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -429,7 +431,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- Calendar tooltip -->
 <div class="cal-tooltip" id="calTooltip" style="display:none"></div>
 
-<script src="/shared/gauth.js"></script>
+<script src="/shared/gauth.js?v=record-links-1"></script>
 <script src="/shared/media-storage.js"></script>
 <script src="/shared/wildlife-photo-sightings.js?v=1"></script>
 <script>
@@ -525,14 +527,6 @@ async function loadData(){
     renderLifeList();
     renderSeasonalPatterns();
     refreshGallery();
-    // Links from the planetarium open the species and the exact source entry.
-    const linkedId = new URLSearchParams(location.search).get('sighting');
-    const linked = linkedId && state.sightings.find(s => s.id === linkedId);
-    if (linked){
-      openInfo(linked.species);
-      const entry = [...document.querySelectorAll('[data-sighting-id]')].find(el => el.dataset.sightingId === linkedId);
-      if (entry){ entry.tabIndex = -1; entry.scrollIntoView({ block: 'center' }); entry.focus({ preventScroll: true }); }
-    }
   } catch(e){
     console.error(e);
     setSyncStatus('failed to load data', 'err');
@@ -1013,7 +1007,7 @@ function renderSeasonalPatterns(){
 }
 
 /* ── Species detail ── */
-function openInfo(species){
+function openInfo(species, sightingId){
   const sightings = state.sightings.filter(s=>s.species===species);
   if(!sightings.length) return;
 
@@ -1047,6 +1041,9 @@ function openInfo(species){
   $('#infoSightingsSection').style.display = '';
 
   $('#infoOverlay').classList.add('open');
+  const activeId = new URLSearchParams(location.search).get('sighting');
+  const latest = [...sightings].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).find(s => s.id)?.id;
+  recordLinks.showRecord(sightingId || (sightings.some(s => s.id === activeId) ? activeId : latest));
   document.body.style.overflow = 'hidden';
 }
 
@@ -1067,6 +1064,7 @@ function renderSightingLog(species){
         <span class="se-location">${escapeHtml(s.location||'')}</span>
       </div>
       ${s.notes?`<div class="se-notes">${escapeHtml(s.notes)}</div>`:''}
+      <button type="button" class="ghost tiny" data-copy-sighting>Copy link</button>
       <div class="se-actions edit-row">
         <button class="ghost tiny" data-edit-sighting="${escapeHtml(s.id)}">Edit</button>
         <button class="ghost tiny" style="color:#f59a8a" data-delete-sighting="${escapeHtml(s.id)}">Delete</button>
@@ -1077,6 +1075,11 @@ function renderSightingLog(species){
 
 /* ── Sighting log click handlers ── */
 $('#infoSightings').addEventListener('click', async e=>{
+  const copy = e.target.closest('[data-copy-sighting]');
+  if(copy){
+    recordLinks.copyRecord(copy.closest('[data-sighting-id]').dataset.sightingId,copy);
+    return;
+  }
   const editBtn = e.target.closest('[data-edit-sighting]');
   if(editBtn){ startEdit(editBtn.dataset.editSighting); return; }
   const delBtn = e.target.closest('[data-delete-sighting]');
@@ -1943,6 +1946,7 @@ function showLightbox(){
   $('#lightboxHideFromGallery').checked = !!(canonical && canonical.hideFromGallery);
   updateFeatureBtn(p, vid);
   $('#lightbox').style.display = 'flex';
+  recordLinks.showPhoto(p.key);
 }
 
 /* ── Feature-on-homepage toggle (issue #50) ── */
@@ -2063,12 +2067,43 @@ $('#r2TestBtn').onclick = async ()=>{
 /* ── Init ── */
 const saved = localStorage.getItem(THEME_KEY);
 if(saved && saved !== 'default') applyTheme(saved);
+const recordLinks = RecordLinks.init({
+  recordParam:'sighting', recordModal:$('#infoOverlay'),
+  photoModal:$('#lightbox'), photoAnchor:$('#lightboxDate'),
+  recordOpen:() => $('#infoOverlay').classList.contains('open'),
+  photoOpen:() => $('#lightbox').style.display === 'flex',
+  closeRecord:closeInfo, closePhoto:closeLightbox,
+  openRecord(id){
+    const sighting = state.sightings.find(row => row.id === id);
+    if(!sighting) return false;
+    openInfo(sighting.species,id);
+    const entry = [...document.querySelectorAll('[data-sighting-id]')].find(el => el.dataset.sightingId === id);
+    if(entry){
+      entry.tabIndex = -1;
+      entry.scrollIntoView({block:'center'});
+      entry.focus({preventScroll:true});
+    }
+    return true;
+  },
+  findPhoto(key){
+    const photo = state.photos.find(row => row.key === key);
+    const sighting = state.sightings.find(row => row.id === photo?.sighting_id);
+    if(!sighting) return null;
+    const photos = photosForSpecies(sighting.species);
+    return {photos,index:photos.indexOf(photo)};
+  },
+  openPhoto({photos,index}){
+    _lbPhotos = photos;
+    _lbIdx = index;
+    showLightbox();
+  },
+});
 GAuth.handleReturn();
 if(!GAuth.trySilent()){
   refreshGsStatus();
 
   loadFeaturedKey();
-  loadData();
+  loadData().then(() => recordLinks.start());
 }
 </script>
 </body>

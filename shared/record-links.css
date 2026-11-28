@@ -1,0 +1,14 @@
+.record-link-control { display:inline-flex; vertical-align:middle; margin:.35rem .5rem; }
+.record-link-control .ghost, .record-link-notice button { min-height:36px; }
+#lightbox .record-link-control .ghost { color:#fff; background:#17212b; border:1px solid #8a9aab; }
+.record-link-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.record-link-notice {
+  position:fixed; z-index:10000; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%;
+  transform:translateX(-50%); width:max-content; max-width:calc(100vw - 2rem); box-sizing:border-box;
+  display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; padding:.75rem 1rem;
+  color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 6px 22px #0005;
+}
+@media (pointer:coarse) {
+  .record-link-control .ghost, .record-link-notice button, button[data-copy-sighting] { min-height:44px; }
+}

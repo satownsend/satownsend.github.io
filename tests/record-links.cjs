@@ -1,0 +1,41 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const {webcrypto} = require('node:crypto');
+const {read,address,yardPhotoRef} = require('../shared/record-links.js');
+
+(async () => {
+  const base = new URL('https://satownsend.com/plants/?year=2025#weather');
+  const route = {record:'plant + 7',photo:'photos/snow #1.jpg'};
+  const linked = address(base,route,'record');
+  assert.deepEqual(read(linked,'record'),route);
+  assert.equal(linked.hash,'#weather');
+  assert.equal(linked.searchParams.get('year'),'2025');
+  assert.equal(address(linked,{record:null,photo:null},'record').href,base.href);
+  const wildlife = new URL('https://satownsend.com/wildlife/?sighting=s-1');
+  assert.deepEqual(read(wildlife,'sighting'),{record:'s-1',photo:null});
+  const privateKey = 'photos/yard/2026-11-28-secret.jpg';
+  const ref = await yardPhotoRef(privateKey);
+  assert.match(ref,/^yard\.[\da-f]{64}$/);
+  assert.equal(await yardPhotoRef(privateKey),ref);
+  assert(!address(base,{record:null,photo:ref},'record').href.includes(privateKey));
+
+  const data = new Map();
+  const storage = {getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
+  const search = '?photo='+ref;
+  const location = {origin:base.origin,pathname:'/plants/',search,hash:'#weather'};
+  const history = {replaceState(_state,_title,url){this.url=url; location.hash='';}};
+  const context = {window:{},localStorage:storage,sessionStorage:storage,location,history,crypto:webcrypto,URLSearchParams};
+  vm.runInNewContext(fs.readFileSync('shared/gauth.js','utf8'),context);
+  const auth = context.window.GAuth;
+  auth.signIn();
+  const request = new URL(location.href);
+  const state = request.searchParams.get('state');
+  assert.equal(request.searchParams.get('redirect_uri'),base.origin+'/plants/');
+  location.search = '';
+  location.hash = '#access_token=fixture&expires_in=3600&token_type=Bearer&state='+state;
+  assert.equal(auth.handleReturn(),'signed-in');
+  assert.equal(history.url,base.origin+'/plants/'+search+'#weather');
+  assert.equal(auth.token(),'fixture');
+  console.log('Record routes round-trip, preserve dashboard views, and keep yard keys out of URLs; authenticated return restores the link');
+})().catch(error => {console.error(error);process.exitCode = 1;});

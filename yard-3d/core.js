@@ -280,9 +280,26 @@ export class Stage {
     };
     this._fly = step; this.frameFns.push(step);
   }
-  snapshot(name){
+  snapshot(name, caption){
     this.composer.render(0);
-    const url = this.renderer.domElement.toDataURL('image/png');
+    let canvas = this.renderer.domElement;
+    if(caption){
+      const image = document.createElement('canvas');
+      image.width = canvas.width; image.height = canvas.height;
+      const g = image.getContext('2d');
+      const fontSize = Math.max(13, Math.round(image.width / 48));
+      g.drawImage(canvas,0,0);
+      g.font = `600 ${fontSize}px system-ui`;
+      const pad = Math.ceil(fontSize * .65);
+      const bar = fontSize + pad * 2;
+      g.fillStyle = '#10151e';
+      g.fillRect(0,image.height-bar,image.width,bar);
+      g.fillStyle = '#fff';
+      g.textBaseline = 'middle';
+      g.fillText(caption,pad,image.height-bar/2,image.width-pad*2);
+      canvas = image;
+    }
+    const url = canvas.toDataURL('image/png');
     const a = document.createElement('a'); a.href = url; a.download = name + '.png';
     document.body.appendChild(a); a.click(); a.remove();
   }

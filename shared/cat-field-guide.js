@@ -84,6 +84,17 @@
     edit.disabled = !ready;
   }
 
+  function publishMilestones(){
+    const milestones = [];
+    const events = {born: 'was born', adopted: 'was adopted', died: 'passed away'};
+    for(const [cat,profile] of profiles){
+      for(const [key,label] of Object.entries(events)){
+        if(profile[key]) milestones.push({cat, date:profile[key], label:cat + ' ' + label});
+      }
+    }
+    document.dispatchEvent(new CustomEvent('cat-public-milestones', {detail:milestones}));
+  }
+
   function fillForm(){
     const cat = form.elements.cat.value;
     const profile = profiles.get(cat) || {};
@@ -153,6 +164,7 @@
     try {
       await saveProfile(cat, profile);
       profiles.set(cat, profile);
+      publishMilestones();
       form.hidden = true;
       render();
       edit.focus();
@@ -182,6 +194,7 @@
       if(isGsAuthed()) status.textContent = 'Could not load saved profiles. Reload before editing.';
     }
     render();
+    publishMilestones();
   }
 
   document.addEventListener('photo-gallery-loaded', render);

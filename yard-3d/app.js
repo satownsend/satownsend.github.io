@@ -1,6 +1,6 @@
 /* The yard in 3D: page shell. Picks a scene from the hash, loads its module
  * on demand, and hands it a context (stage + data + UI helpers). */
-import { Stage, THREE, textSprite, glyphSprite, glowTexture, themeColors, reducedMotion, TEMP_GRADIENT } from './core.js';
+import { Stage, THREE, textSprite, glyphSprite, glowTexture, themeColors, reducedMotion, TEMP_GRADIENT } from './core.js?v=2';
 import * as Data from './data.js?v=4';
 
 export const SCENES = [
@@ -16,6 +16,7 @@ export const SCENES = [
   { id: 'planetarium', n: '10', title: 'Wildlife planetarium', blurb: 'Every species a constellation, every sighting a star', source: 'Wildlife', href: '/wildlife/' },
   { id: 'detective', n: '11', title: 'Weather detective', blurb: 'Investigate the weather, care and photos around a recorded plant event', source: 'Plants & weather', href: '/plants/' },
   { id: 'heartbeat', n: '12', title: 'The yard’s heartbeat', blurb: 'Play a year of weather, watering, seasonal colors and wildlife together', source: 'The whole yard', href: '/backyard-year/' },
+  { id: 'growth', n: '13', title: 'Planting sandbox', blurb: 'Explore estimated canopies and try a planting over the next ten years', source: 'Plants and yard map', href: '/plants/' },
 ];
 
 const $ = s => document.querySelector(s);
@@ -69,6 +70,15 @@ const ui = {
     const w = field(label, r); w.appendChild(out); if (wide) w.classList.add('wide');
     r.addEventListener('input', () => { out.textContent = format(+r.value); onInput(+r.value); });
     return { el: r, set(v, fire = false){ r.value = v; out.textContent = format(+r.value); if (fire) onInput(+r.value); }, get: () => +r.value };
+  },
+  number({ label, min, max, step = 1, value = '', onChange }){
+    const input = document.createElement('input');
+    input.type = 'number'; input.min = min; input.max = max; input.step = step; input.value = value;
+    field(label,input);
+    input.addEventListener('change', () => {
+      if(input.reportValidity()) onChange(input.value === '' ? null : input.valueAsNumber);
+    });
+    return input;
   },
   toggle({ label, value, onChange, title }){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'y3-pill ghost'; b.textContent = label;
@@ -194,7 +204,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' && e.shiftKey){ step(-1); e.preventDefault(); }
 });
 $('#resetView').addEventListener('click', () => { if (stage.current && stage.current.reset) stage.current.reset(); else stage.goHome(); });
-$('#snapBtn').addEventListener('click', () => stage.snapshot('yard-3d-' + currentId));
+$('#snapBtn').addEventListener('click', () => stage.snapshot('yard-3d-' + currentId, stage.current?.snapshotLabel?.()));
 $('#fullBtn').addEventListener('click', () => {
   const v = $('#viewer');
   if (document.fullscreenElement) document.exitFullscreen();

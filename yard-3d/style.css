@@ -187,3 +187,11 @@ button.y3-pill:hover{border-color:var(--accent)}
 .y3-heartbeat [hidden]{display:none}.y3-heartbeat-swatch{display:inline-block;width:12px;height:12px;border:1px solid var(--line2);border-radius:3px;vertical-align:middle;margin:0 5px}
 .y3-heartbeat-photos{display:flex;flex-wrap:wrap;gap:14px}.y3-heartbeat-photos a{max-width:220px;font-size:13px}.y3-heartbeat-photos img{display:block;width:200px;max-width:100%;height:150px;object-fit:cover;border-radius:9px}
 @media(max-width:700px){.y3-heartbeat{padding:14px}.y3-heartbeat-photos a{max-width:100%}}
+
+/* Planting sandbox controls */
+.y3-controls:has([aria-label="Years ahead"]) [hidden] { display: none; }
+.y3-field input[type="number"] { width: 6.5em; min-height: 36px; }
+.y3-field input[type="number"]::placeholder { color: var(--muted); opacity: 1; }
+@media (max-width: 700px) {
+  .y3-controls:has([aria-label="Years ahead"]) :is(button, select, input) { min-height: 44px; }
+}

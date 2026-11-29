@@ -20,7 +20,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><link rel="stylesheet" href="https://use.typekit.net/twp1irx.css"></noscript>
 <link rel="stylesheet" href="/shared/styles.css?v=readability-1">
 <link rel="stylesheet" href="/shared/cat-field-guide.css?v=2">
-<link rel="stylesheet" href="/shared/cat-food-notebook.css?v=2">
+<link rel="stylesheet" href="/shared/cat-food-notebook.css?v=3">
 <link rel="stylesheet" href="/shared/cat-memories.css">
 <link rel="stylesheet" href="/shared/cat-medical.css">
 <script src="/shared/themes.js"></script>
@@ -209,12 +209,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <select id="cat-food-match">
           <option value="">All foods</option>
           <option value="both">Both will eat</option>
+          <option value="loved">Both loved it</option>
           <option value="differ">They disagree</option>
+          <option value="one">Only one has tried it</option>
         </select>
       </label>
     </div>
     <p id="cat-food-status" role="status">Loading foods…</p>
-    <div id="cat-food-list" class="cat-food-list"></div>
+    <table id="cat-food-grid" class="cat-food-grid" hidden>
+      <caption>Latest reactions. Open a reaction to see that cat’s tasting history.</caption>
+      <thead><tr><th scope="col">Food</th><th scope="col">Clovis</th><th scope="col">Tadpole</th></tr></thead>
+      <tbody id="cat-food-list"></tbody>
+    </table>
     <div id="cat-food-editor" class="cat-food-editor" hidden>
       <details id="cat-food-details">
         <summary id="cat-food-form-title">Add a food</summary>
@@ -472,7 +478,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="/shared/photo-sections.js?v=3"></script>
 <script src="/shared/cat-memories.js" defer></script>
 <script src="/shared/cat-field-guide.js?v=3" defer></script>
-<script src="/shared/cat-food-notebook.js?v=4" defer></script>
+<script src="/shared/cat-food-notebook.js?v=5" defer></script>
 <script src="/shared/cat-medical.js" defer></script>
 <script src="/shared/cat-fountain.js" defer></script>
 <script src="/shared/photography-gallery.js?v=7"></script>

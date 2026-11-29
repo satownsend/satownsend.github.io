@@ -2,8 +2,11 @@
   const tab = 'cat_food_notebook';
   const columns = ['kind','food_id','brand','flavor','type','texture','cat','date','reaction','notes'];
   const types = ['Wet','Dry','Treat'];
-  const cats = ['Clovis','Tadpole','Puck'];
+  const comparisonCats = ['Clovis','Tadpole'];
+  const cats = [...comparisonCats,'Puck'];
   const reactions = ['Loved it','Ate some','Passed'];
+  const reactionColors = {'Loved it':'loved','Ate some':'ate','Passed':'passed'};
+  const grid = $('#cat-food-grid');
   const list = $('#cat-food-list');
   const status = $('#cat-food-status');
   const saveStatus = $('#cat-food-save-status');
@@ -74,34 +77,58 @@
     if(type && food.type !== type) return false;
     if(format && formatLabel(food.texture).toLowerCase() !== format) return false;
     if(!filter) return true;
-    const [clovis,tadpole] = cats.slice(0,2).map(cat => latest(food,cat)?.reaction);
+    const [clovis,tadpole] = comparisonCats.map(cat => latest(food,cat)?.reaction);
+    if(filter === 'one') return Boolean(clovis) !== Boolean(tadpole);
     if(!clovis || !tadpole) return false;
+    if(filter === 'loved') return clovis === 'Loved it' && tadpole === 'Loved it';
     return filter === 'both' ? clovis !== 'Passed' && tadpole !== 'Passed' : clovis !== tadpole;
   }
 
-  function card(food){
-    const node = element('article','','cat-food-card');
-    node.append(element('h3',foodLabel(food)),element('p',[food.type,formatLabel(food.texture)].filter(Boolean).join(' · ')));
+  function tastingList(entries){
+    const history = element('ul','','cat-food-tastings');
+    for(const entry of entries){
+      const item = element('li');
+      const date = element('time',entry.date);
+      date.dateTime = entry.date;
+      item.append(date,' · ' + reactionLabel(entry.reaction));
+      history.append(item);
+    }
+    return history;
+  }
+
+  function reactionCell(food, cat){
+    const cell = element('td');
+    const entries = food.history.filter(entry => entry.cat === cat);
+    if(!entries.length){
+      cell.append(element('span','Untried','cat-food-reaction'));
+      return cell;
+    }
+    const [entry] = entries;
+    const details = element('details');
+    const summary = element('summary',reactionLabel(entry.reaction),'cat-food-reaction');
+    summary.dataset.reaction = reactionColors[entry.reaction];
+    const date = element('time',entry.date);
+    date.dateTime = entry.date;
+    summary.append(' ',date);
+    details.append(summary,tastingList(entries));
+    cell.append(details);
+    return cell;
+  }
+
+  function foodRow(food){
+    const row = element('tr');
+    const node = element('th');
+    node.scope = 'row';
+    node.append(element('strong',foodLabel(food)),element('p',[food.type,formatLabel(food.texture)].filter(Boolean).join(' · ')));
     if(food.notes){
       const notes = element('p','','cat-food-notes');
       notes.append(element('strong','Notes'), ' ' + food.notes);
       node.append(notes);
     }
-    const comparison = element('dl','','cat-food-comparison');
-    for(const cat of cats.slice(0,2)){
-      const entry = latest(food,cat);
-      const cell = element('div');
-      cell.append(element('dt',cat),element('dd',entry ? reactionLabel(entry.reaction) + ' · ' + entry.date : 'Untried'));
-      comparison.append(cell);
-    }
-    node.append(comparison);
-    if(food.history.length){
+    const otherTastings = food.history.filter(entry => entry.cat === 'Puck');
+    if(otherTastings.length){
       const details = element('details');
-      const history = element('ul');
-      for(const entry of food.history){
-        history.append(element('li',entry.date + ' · ' + entry.cat + ' · ' + reactionLabel(entry.reaction)));
-      }
-      details.append(element('summary','Tasting history (' + food.history.length + ')'),history);
+      details.append(element('summary','Puck’s tastings (' + otherTastings.length + ')'),tastingList(otherTastings));
       node.append(details);
     }
     if(isGsAuthed()){
@@ -122,7 +149,8 @@
       });
       node.append(edit);
     }
-    return node;
+    row.append(node,...comparisonCats.map(cat => reactionCell(food,cat)));
+    return row;
   }
 
   function render(){
@@ -137,7 +165,8 @@
     formatFilter.replaceChildren(new Option('All formats',''),
       ...formatOptions.map(([value,label]) => new Option(label,value)));
     formatFilter.value = formats.has(selectedFormat) ? selectedFormat : '';
-    list.replaceChildren(...foods.filter(matches).map(card));
+    list.replaceChildren(...foods.filter(matches).map(foodRow));
+    grid.hidden = !list.childElementCount;
     status.textContent = list.childElementCount ? '' : foods.length ? 'No foods match these filters.' : 'No foods have been added yet.';
     const select = logForm.elements.food;
     const selected = select.value;

@@ -241,6 +241,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  <section class="cat-food" id="fountain-filter" aria-labelledby="cat-fountain-title">
+    <h2 id="cat-fountain-title">Fountain filter</h2>
+    <p>Veken C1 · 108 oz. The <a href="https://www.amazon.com/dp/B0FPFZ3C5K">product listing</a> calls for replacing the filter and pre-filter sponge every two weeks.</p>
+    <div class="cat-food-card">
+      <p id="cat-fountain-status" role="status">Loading filter changes…</p>
+      <details id="cat-fountain-history" hidden>
+        <summary>Filter change history</summary>
+        <ul id="cat-fountain-dates"></ul>
+      </details>
+    </div>
+    <div class="cat-food-editor" id="cat-fountain-editor" hidden>
+      <details>
+        <summary>Log a filter change</summary>
+        <form id="cat-fountain-log">
+          <label>Date changed <input type="date" name="date" required></label>
+          <button type="submit">Log change</button>
+        </form>
+      </details>
+      <details>
+        <summary>Change the interval</summary>
+        <form id="cat-fountain-interval">
+          <label>Days between changes <input type="number" name="days" min="1" max="365" step="1" required></label>
+          <button type="submit">Save interval</button>
+        </form>
+      </details>
+      <p id="cat-fountain-save-status" role="status"></p>
+    </div>
+  </section>
+
   <section class="cat-medical" id="medical-records" aria-labelledby="cat-medical-title">
     <h2 id="cat-medical-title">Medical records</h2>
     <p id="cat-medical-status" role="status"></p>
@@ -443,6 +472,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="/shared/cat-field-guide.js?v=3" defer></script>
 <script src="/shared/cat-food-notebook.js?v=3" defer></script>
 <script src="/shared/cat-medical.js" defer></script>
+<script src="/shared/cat-fountain.js" defer></script>
 <script src="/shared/photography-gallery.js?v=7"></script>
 </body>
 </html>

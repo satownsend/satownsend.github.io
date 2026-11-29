@@ -1,6 +1,6 @@
 (function(){
   const tab = 'cat_food_notebook';
-  const columns = ['kind','food_id','brand','flavor','type','texture','cat','date','reaction'];
+  const columns = ['kind','food_id','brand','flavor','type','texture','cat','date','reaction','notes'];
   const types = ['Wet','Dry','Treat'];
   const cats = ['Clovis','Tadpole','Puck'];
   const reactions = ['Loved it','Ate some','Passed'];
@@ -8,10 +8,15 @@
   const status = $('#cat-food-status');
   const saveStatus = $('#cat-food-save-status');
   const addForm = $('#cat-food-add');
+  const foodDetails = $('#cat-food-details');
+  const formTitle = $('#cat-food-form-title');
+  const cancelEdit = $('#cat-food-cancel');
   const logForm = $('#cat-food-log');
   const formatFilter = $('#cat-food-format');
   const filters = [$('#cat-food-type'), formatFilter, $('#cat-food-match')];
   let rows = [];
+  let editingId = '';
+  let saving = false;
 
   function element(tag, value, className){
     const node = document.createElement(tag);
@@ -35,6 +40,7 @@
     const tastings = new Map();
     for(const row of rows){
       if(row.kind === 'food' && row.food_id && row.brand && row.flavor && types.includes(row.type)){
+        // Edits append a revision with the same ID as its tasting history.
         foods.set(row.food_id,row);
       }
       if(row.kind === 'reaction' && cats.includes(row.cat) && reactions.includes(row.reaction) &&
@@ -76,6 +82,11 @@
   function card(food){
     const node = element('article','','cat-food-card');
     node.append(element('h3',foodLabel(food)),element('p',[food.type,formatLabel(food.texture)].filter(Boolean).join(' · ')));
+    if(food.notes){
+      const notes = element('p','','cat-food-notes');
+      notes.append(element('strong','Notes'), ' ' + food.notes);
+      node.append(notes);
+    }
     const comparison = element('dl','','cat-food-comparison');
     for(const cat of cats.slice(0,2)){
       const entry = latest(food,cat);
@@ -92,6 +103,24 @@
       }
       details.append(element('summary','Tasting history (' + food.history.length + ')'),history);
       node.append(details);
+    }
+    if(isGsAuthed()){
+      const edit = element('button','Edit food','ghost tiny cat-food-edit');
+      edit.type = 'button';
+      edit.setAttribute('aria-label','Edit ' + foodLabel(food));
+      edit.addEventListener('click', () => {
+        if(saving) return;
+        editingId = food.food_id;
+        for(const field of ['brand','flavor','type','texture','notes']){
+          addForm.elements[field].value = food[field] || '';
+        }
+        formTitle.textContent = 'Edit food';
+        cancelEdit.hidden = false;
+        saveStatus.textContent = '';
+        foodDetails.open = true;
+        addForm.elements.brand.focus();
+      });
+      node.append(edit);
     }
     return node;
   }
@@ -139,16 +168,28 @@
     await ensureSheet();
     const headers = {'Content-Type':'application/json'};
     const base = SHEET_BASE() + '/values/' + tab;
-    await sheetsApi(base + '!A1:I1?valueInputOption=RAW', {
+    await sheetsApi(base + '!A1:J1?valueInputOption=RAW', {
       method:'PUT', headers, body:JSON.stringify({values:[columns]}),
     });
-    await sheetsApi(base + '!A:I:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+    await sheetsApi(base + '!A:J:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
       method:'POST', headers, body:JSON.stringify({values:[columns.map(column => row[column] || '')]}),
     });
     rows.push(row);
   }
 
-  let saving = false;
+  function finishEditing(){
+    editingId = '';
+    addForm.reset();
+    formTitle.textContent = 'Add a food';
+    cancelEdit.hidden = true;
+  }
+
+  cancelEdit.addEventListener('click', () => {
+    finishEditing();
+    saveStatus.textContent = '';
+    addForm.elements.brand.focus();
+  });
+
   function handleSave(form, makeRow, confirmation){
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -159,16 +200,21 @@
       for(const control of controls) control.disabled = true;
       saveStatus.textContent = 'Saving…';
       try {
+        const wasEditing = form === addForm && !!editingId;
         const row = makeRow(data);
-        if(row) await append(row);
-        form.reset();
-        if(form === logForm) logForm.elements.date.value = ymdLocal(new Date());
-        render();
-        if(form === addForm){
-          const food = readNotebook().find(food => foodId(food) === foodId(data));
-          if(food) logForm.elements.food.value = food.food_id;
+        if(!row){
+          saveStatus.textContent = 'That food is already in the notebook.';
+          return;
         }
-        saveStatus.textContent = row ? confirmation : 'That food is already in the notebook.';
+        await append(row);
+        if(form === addForm) finishEditing();
+        else {
+          form.reset();
+          logForm.elements.date.value = ymdLocal(new Date());
+        }
+        render();
+        if(form === addForm) logForm.elements.food.value = row.food_id;
+        saveStatus.textContent = wasEditing ? 'Food updated.' : confirmation;
       } catch(error){
         console.error(error);
         saveStatus.textContent = 'Could not save. Check your sign-in and reload before retrying.';
@@ -184,8 +230,8 @@
   handleSave(addForm, data => {
     if(!data.brand || !data.flavor || !types.includes(data.type)) throw new Error('Food details are required');
     const id = foodId(data);
-    if(readNotebook().some(food => foodId(food) === id)) return null;
-    return {...data,texture:formatLabel(data.texture),kind:'food',food_id:id};
+    if(readNotebook().some(food => food.food_id !== editingId && foodId(food) === id)) return null;
+    return {...data,texture:formatLabel(data.texture),kind:'food',food_id:editingId || crypto.randomUUID()};
   }, 'Food saved. You can log a reaction for it now.');
   handleSave(logForm, data => ({
     kind:'reaction',food_id:data.food,cat:data.cat,date:data.date,reaction:data.reaction,
@@ -195,7 +241,7 @@
     try {
       if(isGsAuthed()){
         if(await sheetExists()){
-          const data = await sheetsApi(SHEET_BASE() + '/values/' + tab + '!A:I');
+          const data = await sheetsApi(SHEET_BASE() + '/values/' + tab + '!A:J');
           rows = csvToObjects(data.values || []);
         }
         const today = ymdLocal(new Date());

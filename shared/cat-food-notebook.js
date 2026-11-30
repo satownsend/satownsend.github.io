@@ -47,14 +47,14 @@
         foods.set(row.food_id,row);
       }
       if(row.kind === 'reaction' && cats.includes(row.cat) && reactions.includes(row.reaction) &&
-          /^\d{4}-\d{2}-\d{2}$/.test(row.date)){
+          (!row.date || /^\d{4}-\d{2}-\d{2}$/.test(row.date))){
         if(!tastings.has(row.food_id)) tastings.set(row.food_id,[]);
-        tastings.get(row.food_id).push(row);
+        tastings.get(row.food_id).push({...row,date:row.date || ''});
       }
     }
     return [...foods.values()].map(food => ({
       ...food,
-      // Later entries break ties when a cat tries the same food twice in one day.
+      // Dated entries come first. Same-day or undated entries use newest log first.
       history: (tastings.get(food.food_id) || []).slice().reverse().sort((a,b) => b.date.localeCompare(a.date)),
     })).sort((a,b) => foodLabel(a).localeCompare(foodLabel(b)));
   }
@@ -84,13 +84,18 @@
     return filter === 'both' ? clovis !== 'Passed' && tadpole !== 'Passed' : clovis !== tadpole;
   }
 
+  function dateLabel(date){
+    if(!date) return element('span','Date unknown');
+    const time = element('time',date);
+    time.dateTime = date;
+    return time;
+  }
+
   function tastingList(entries){
     const history = element('ul','','cat-food-tastings');
     for(const entry of entries){
       const item = element('li');
-      const date = element('time',entry.date);
-      date.dateTime = entry.date;
-      item.append(date,' · ' + reactionLabel(entry.reaction));
+      item.append(dateLabel(entry.date),' · ' + reactionLabel(entry.reaction));
       history.append(item);
     }
     return history;
@@ -107,9 +112,7 @@
     const details = element('details');
     const summary = element('summary',reactionLabel(entry.reaction),'cat-food-reaction');
     summary.dataset.reaction = reactionColors[entry.reaction];
-    const date = element('time',entry.date);
-    date.dateTime = entry.date;
-    summary.append(' ',date);
+    if(entry.date) summary.append(' ',dateLabel(entry.date));
     details.append(summary,tastingList(entries));
     cell.append(details);
     return cell;
@@ -237,10 +240,7 @@
         }
         await append(row);
         if(form === addForm) finishEditing();
-        else {
-          form.reset();
-          logForm.elements.date.value = ymdLocal(new Date());
-        }
+        else form.reset();
         render();
         if(form === addForm) logForm.elements.food.value = row.food_id;
         saveStatus.textContent = wasEditing ? 'Food updated.' : confirmation;
@@ -273,9 +273,7 @@
           const data = await sheetsApi(SHEET_BASE() + '/values/' + tab + '!A:J');
           rows = csvToObjects(data.values || []);
         }
-        const today = ymdLocal(new Date());
-        logForm.elements.date.defaultValue = today;
-        logForm.elements.date.max = today;
+        logForm.elements.date.max = ymdLocal(new Date());
         $('#cat-food-editor').hidden = false;
       } else {
         rows = await fetchTab(tab);

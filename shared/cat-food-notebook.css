@@ -28,11 +28,13 @@
 .cat-food-grid tbody th { font-weight: normal; }
 .cat-food-grid p { margin: 4px 0 0; color: var(--muted); }
 .cat-food-grid .cat-food-notes { white-space: pre-line; }
-.cat-food-photo { display: block; width: fit-content; max-width: 100%; margin-top: 8px; }
-.cat-food-photo img {
-  display: block; width: 100px; max-width: 100%; aspect-ratio: 1; object-fit: contain;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+.cat-food-overview { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.cat-food-info { min-width: 0; }
+.cat-food-photo {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; text-decoration: none;
 }
+.cat-food-photo:hover, .cat-food-photo:focus-visible { border-color: var(--accent); }
 .cat-food-grid th details { margin-top: 6px; }
 .cat-food-reaction {
   display: block; padding: 7px 8px; border-radius: 8px; background: var(--panel2); font-weight: 600;

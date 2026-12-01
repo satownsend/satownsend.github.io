@@ -1,6 +1,7 @@
 (function(){
   const tab = 'cat_food_notebook';
-  const columns = ['kind','food_id','brand','flavor','type','texture','cat','date','reaction','notes'];
+  const columns = ['kind','food_id','brand','flavor','type','texture','cat','date','reaction','notes','photo_key'];
+  const labelFolder = 'photography/food-labels/';
   const types = ['Wet','Dry','Treat'];
   const comparisonCats = ['Clovis','Tadpole'];
   const cats = [...comparisonCats,'Puck'];
@@ -19,6 +20,8 @@
   const filters = [$('#cat-food-type'), formatFilter, $('#cat-food-match')];
   let rows = [];
   let editingId = '';
+  let draftId = '';
+  let uploadedLabel = null;
   let saving = false;
 
   function element(tag, value, className){
@@ -128,6 +131,19 @@
       notes.append(element('strong','Notes'), ' ' + food.notes);
       node.append(notes);
     }
+    if(/^photography\/food-labels\/[a-f0-9-]{36}\.jpg$/.test(food.photo_key || '')){
+      const link = element('a','','cat-food-photo');
+      link.href = r2PublicUrl(food.photo_key);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const image = element('img');
+      image.src = link.href;
+      image.alt = 'View label photo for ' + foodLabel(food);
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      link.append(image);
+      node.append(link);
+    }
     const otherTastings = food.history.filter(entry => entry.cat === 'Puck');
     if(otherTastings.length){
       const details = element('details');
@@ -141,6 +157,9 @@
       edit.addEventListener('click', () => {
         if(saving) return;
         editingId = food.food_id;
+        draftId = '';
+        uploadedLabel = null;
+        addForm.elements.photo.value = '';
         for(const field of ['brand','flavor','type','texture','notes']){
           addForm.elements[field].value = food[field] || '';
         }
@@ -200,10 +219,10 @@
     await ensureSheet();
     const headers = {'Content-Type':'application/json'};
     const base = SHEET_BASE() + '/values/' + tab;
-    await sheetsApi(base + '!A1:J1?valueInputOption=RAW', {
+    await sheetsApi(base + '!A1:K1?valueInputOption=RAW', {
       method:'PUT', headers, body:JSON.stringify({values:[columns]}),
     });
-    await sheetsApi(base + '!A:J:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
+    await sheetsApi(base + '!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', {
       method:'POST', headers, body:JSON.stringify({values:[columns.map(column => row[column] || '')]}),
     });
     rows.push(row);
@@ -211,6 +230,8 @@
 
   function finishEditing(){
     editingId = '';
+    draftId = '';
+    uploadedLabel = null;
     addForm.reset();
     formTitle.textContent = 'Add a food';
     cancelEdit.hidden = true;
@@ -222,12 +243,33 @@
     addForm.elements.brand.focus();
   });
 
+  async function uploadLabel(file){
+    if(uploadedLabel?.file === file) return uploadedLabel.key;
+    if(!file.size || file.size > 20 * 1024 * 1024) throw new Error('Choose a non-empty label photo up to 20 MiB.');
+    let photo;
+    try {
+      const source = isHeic(file)
+        ? await (await loadHeic2Any())({blob:file,toType:'image/jpeg',quality:0.92})
+        : file;
+      photo = await resizeImage(Array.isArray(source) ? source[0] : source,1800);
+      if(!photo) throw new Error('Image encoding failed');
+    } catch {
+      throw new Error('Could not read the label photo. Try a JPEG, PNG, WebP, or HEIC image.');
+    }
+    const key = labelFolder + crypto.randomUUID() + '.jpg';
+    await MediaStorage.request({method:'PUT',key,body:photo,contentType:'image/jpeg'});
+    uploadedLabel = {file,key};
+    return key;
+  }
+
   function handleSave(form, makeRow, confirmation){
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if(saving || !isGsAuthed()) return;
       saving = true;
-      const data = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key,value.trim()]));
+      const data = Object.fromEntries([...new FormData(form)]
+        .filter(([,value]) => typeof value === 'string').map(([key,value]) => [key,value.trim()]));
+      const photo = form === addForm ? addForm.elements.photo.files[0] : null;
       const controls = [...addForm.elements,...logForm.elements];
       for(const control of controls) control.disabled = true;
       saveStatus.textContent = 'Saving…';
@@ -237,6 +279,16 @@
         if(!row){
           saveStatus.textContent = 'That food is already in the notebook.';
           return;
+        }
+        if(photo){
+          saveStatus.textContent = 'Uploading label photo…';
+          try {
+            row.photo_key = await uploadLabel(photo);
+          } catch(error){
+            saveStatus.textContent = error.message || 'Could not upload the label photo.';
+            return;
+          }
+          saveStatus.textContent = 'Saving…';
         }
         await append(row);
         if(form === addForm) finishEditing();
@@ -259,8 +311,11 @@
   handleSave(addForm, data => {
     if(!data.brand || !data.flavor || !types.includes(data.type)) throw new Error('Food details are required');
     const id = foodId(data);
-    if(readNotebook().some(food => food.food_id !== editingId && foodId(food) === id)) return null;
-    return {...data,texture:formatLabel(data.texture),kind:'food',food_id:editingId || crypto.randomUUID()};
+    const foods = readNotebook();
+    if(foods.some(food => food.food_id !== editingId && foodId(food) === id)) return null;
+    const current = foods.find(food => food.food_id === editingId);
+    return {...data,texture:formatLabel(data.texture),kind:'food',
+      food_id:editingId || (draftId ||= crypto.randomUUID()),photo_key:current?.photo_key || ''};
   }, 'Food saved. You can log a reaction for it now.');
   handleSave(logForm, data => ({
     kind:'reaction',food_id:data.food,cat:data.cat,date:data.date,reaction:data.reaction,
@@ -270,7 +325,7 @@
     try {
       if(isGsAuthed()){
         if(await sheetExists()){
-          const data = await sheetsApi(SHEET_BASE() + '/values/' + tab + '!A:J');
+          const data = await sheetsApi(SHEET_BASE() + '/values/' + tab + '!A:K');
           rows = csvToObjects(data.values || []);
         }
         logForm.elements.date.max = ymdLocal(new Date());

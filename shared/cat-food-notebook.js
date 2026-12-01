@@ -125,25 +125,25 @@
     const row = element('tr');
     const node = element('th');
     node.scope = 'row';
-    node.append(element('strong',foodLabel(food)),element('p',[food.type,formatLabel(food.texture)].filter(Boolean).join(' · ')));
+    const overview = element('div','','cat-food-overview');
+    const info = element('div','','cat-food-info');
+    info.append(element('strong',foodLabel(food)),element('p',[food.type,formatLabel(food.texture)].filter(Boolean).join(' · ')));
     if(food.notes){
       const notes = element('p','','cat-food-notes');
       notes.append(element('strong','Notes'), ' ' + food.notes);
-      node.append(notes);
+      info.append(notes);
     }
+    overview.append(info);
     if(/^photography\/food-labels\/[a-f0-9-]{36}\.jpg$/.test(food.photo_key || '')){
-      const link = element('a','','cat-food-photo');
+      const link = element('a','📷','cat-food-photo');
       link.href = r2PublicUrl(food.photo_key);
       link.target = '_blank';
       link.rel = 'noopener';
-      const image = element('img');
-      image.src = link.href;
-      image.alt = 'View label photo for ' + foodLabel(food);
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      link.append(image);
-      node.append(link);
+      link.setAttribute('aria-label','View label photo for ' + foodLabel(food) + ' (opens in a new tab)');
+      link.title = 'View label photo';
+      overview.append(link);
     }
+    node.append(overview);
     const otherTastings = food.history.filter(entry => entry.cat === 'Puck');
     if(otherTastings.length){
       const details = element('details');

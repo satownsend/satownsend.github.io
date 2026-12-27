@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08191c">
+  <meta name="description" content="Revisit a yard viewpoint and compare photos across seasons and years.">
+  <title>Yard time machine · satownsend.com</title>
+  <link rel="stylesheet" href="/shared/styles.css?v=readability-1">
+  <link rel="stylesheet" href="/yard-history/style.css?v=1">
+  <script defer src="/shared/themes.js"></script>
+  <script defer src="/shared/gauth.js?v=record-links-1"></script>
+  <script defer src="/shared/yard-photo-views.js"></script>
+  <script defer src="/shared/historical-weather.js?v=3"></script>
+  <script defer src="/backyard-year/model.js?v=1"></script>
+  <script defer src="/yard-history/model.js?v=1"></script>
+  <script defer src="/yard-history/app.js?v=1"></script>
+</head>
+<body>
+<main class="wrap yard-history">
+  <header><a href="/backyard/">← Backyard</a></header>
+  <h1>Yard time machine</h1>
+  <p class="history-intro">Pick a viewpoint to see how it changed across seasons and years.</p>
+  <p id="history-status" role="status"></p>
+  <div id="history-sign-in" hidden><a href="/plants/#yardPhotosPanel">Sign in on Plants</a> to open your yard photos here.</div>
+  <button type="button" class="ghost" id="history-retry" hidden>Reload yard photos</button>
+  <section id="history-viewer" aria-label="Viewpoint history" hidden>
+    <div class="history-controls">
+      <label>Viewpoint <select id="history-view"></select></label>
+      <label>Compare with <select id="history-reference"></select></label>
+      <label class="history-toggle"><input type="checkbox" id="history-compare" checked> Compare photos</label>
+    </div>
+    <div class="history-stage" id="history-stage">
+      <img id="history-before" alt="" hidden>
+      <img id="history-after" alt="">
+      <div id="history-divider" aria-hidden="true" hidden></div>
+      <input type="range" id="history-split" min="0" max="100" value="50" aria-label="Before and after divider" hidden>
+    </div>
+    <p id="history-image-status" role="status" hidden></p>
+    <div class="history-captions" id="history-captions"></div>
+    <div class="history-scrub">
+      <label for="history-date">Browse dates <output for="history-date" id="history-requested"></output></label>
+      <input type="range" id="history-date" min="0" max="1" step="1" value="0" aria-describedby="history-gap">
+      <div class="history-endpoints"><span id="history-first"></span><span id="history-last"></span></div>
+    </div>
+    <div class="history-transport">
+      <button type="button" class="ghost" id="history-previous">Previous photo</button>
+      <button type="button" class="ghost" id="history-play">Play captures</button>
+      <button type="button" class="ghost" id="history-next">Next photo</button>
+    </div>
+    <p id="history-gap"></p>
+    <section aria-labelledby="history-context-title">
+      <h2 id="history-context-title">On the capture dates</h2>
+      <p class="history-scope">Weather estimates are for Lilly, PA. Bloom and wildlife records cover the whole yard.</p>
+      <div class="history-context" id="history-context"></div>
+    </section>
+  </section>
+  <noscript><p>Enable JavaScript to browse tagged yard photos.</p></noscript>
+</main>
+</body>
+</html>

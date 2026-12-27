@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08191c">
+  <meta name="description" content="A printable yearbook of photos and milestones from the satownsend.com collections.">
+  <title>Yearbook · satownsend.com</title>
+  <link rel="stylesheet" href="/shared/styles.css?v=readability-1">
+  <link rel="stylesheet" href="/yearbook/style.css?v=1">
+  <script defer src="/shared/themes.js"></script>
+  <script defer src="/shared/nav.js?v=collections-1"></script>
+  <script defer src="/shared/photo-sections.js?v=3"></script>
+  <script defer src="/backyard-year/model.js?v=1"></script>
+  <script defer src="/timeline/model.js?v=1"></script>
+  <script defer src="/timeline/source.js?v=1"></script>
+  <script defer src="/yearbook/model.js?v=1"></script>
+  <script defer src="/yearbook/app.js?v=1"></script>
+</head>
+<body>
+<div class="wrap yearbook-wrap">
+  <header class="yearbook-site"><div id="siteNav"></div><a href="/timeline/">Site timeline</a></header>
+  <main>
+    <div class="yearbook-tools">
+      <label>Year <select id="book-year" disabled></select></label>
+      <button type="button" id="book-share" class="ghost" disabled>Copy yearbook link</button>
+      <button type="button" id="book-print" disabled>Print / Save as PDF</button>
+    </div>
+    <details class="yearbook-editor" id="book-editor" hidden>
+      <summary>Curate this yearbook</summary>
+      <p>Choose a cover and up to three features per chapter. Your choices travel with the yearbook link.</p>
+      <label>Cover photo <select id="book-cover"></select></label>
+      <div class="yearbook-editor-row">
+        <label>Chapter <select id="book-chapter"></select></label>
+        <label>Add an entry <select id="book-entry"></select></label>
+        <button type="button" id="book-add">Feature entry</button>
+      </div>
+      <ul id="book-features"></ul>
+      <button type="button" id="book-reset" class="ghost">Restore automatic picks</button>
+    </details>
+    <p id="book-status" class="yearbook-status" role="status">Loading the yearbook…</p>
+    <div id="book-warning" class="yearbook-warning" hidden>
+      <p id="book-warning-text"></p>
+      <button type="button" id="book-retry" class="ghost">Retry loading records</button>
+    </div>
+    <div id="book-edition" aria-busy="true"></div>
+    <footer class="yearbook-footer">
+      <a href="/timeline/">Browse the full timeline</a>
+      <a href="/backyard-year/">Explore Backyard Year</a>
+    </footer>
+    <noscript><p>Enable JavaScript to assemble the yearbook from the public collections.</p></noscript>
+  </main>
+</div>
+</body>
+</html>

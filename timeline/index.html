@@ -7,13 +7,16 @@
   <meta name="description" content="Browse dated photos and milestones from the satownsend.com collections.">
   <title>Timeline · satownsend.com</title>
   <link rel="stylesheet" href="/shared/styles.css?v=readability-1">
-  <link rel="stylesheet" href="/timeline/style.css?v=1">
+  <link rel="stylesheet" href="/timeline/style.css?v=2">
+  <link rel="stylesheet" href="/shared/discover.css?v=1">
   <script src="/shared/themes.js" defer></script>
   <script src="/shared/nav.js?v=collections-1" defer></script>
   <script src="/shared/photo-sections.js?v=3" defer></script>
   <script src="/backyard-year/model.js?v=1" defer></script>
   <script src="/timeline/model.js?v=1" defer></script>
-  <script src="/timeline/app.js?v=1" defer></script>
+  <script src="/timeline/source.js?v=1" defer></script>
+  <script src="/timeline/app.js?v=2" defer></script>
+  <script src="/shared/discover.js?v=1" defer></script>
 </head>
 <body>
 <div class="wrap timeline-wrap">
@@ -22,8 +25,11 @@
   </header>
   <main>
     <div class="timeline-intro">
-      <h1>Timeline</h1>
-      <p>Photos and milestones from the garden, the cats, and the rest of the collections.</p>
+      <div>
+        <h1>Timeline</h1>
+        <p>Photos and milestones from the garden, the cats, and the rest of the collections.</p>
+      </div>
+      <button type="button" class="ghost discover-trigger" aria-haspopup="dialog" data-discover>Take me somewhere interesting</button>
     </div>
     <form class="timeline-controls" aria-label="Filter timeline">
       <label>Year <select id="timeline-year" disabled></select></label>

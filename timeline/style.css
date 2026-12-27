@@ -83,3 +83,12 @@
   .timeline-event { grid-template-columns: 1fr; gap: .25rem; }
   .timeline-event time { padding-top: 0; }
 }
+
+.timeline-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+.timeline-intro .discover-trigger { margin: .35rem 0 1rem; }

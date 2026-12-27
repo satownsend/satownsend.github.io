@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="collection-layout">
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
@@ -826,6 +826,7 @@ body.view-only .log-bulk,body.view-only .log-bulk-cell { display:none; }
 <link rel="stylesheet" href="/shared/readability.css?v=1">
 <link rel="stylesheet" href="/shared/record-links.css">
 <script src="/shared/record-links.js"></script>
+<link rel="stylesheet" href="/shared/collection-layout.css?v=1">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -836,11 +837,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <header>
   <div>
-    <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
-      <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Plants</h1>
-      <div id="siteNav"></div>
-    </div>
-    <div class="sub" id="dateline">—</div>
+    <div id="siteNav"></div>
   </div>
   <div class="row">
     <span class="chip" id="locchip">📍 set location</span>
@@ -853,7 +850,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </header>
 
-<div class="view-tabs">
+<div class="collection-title">
+  <h1>Plants</h1>
+  <p id="dateline">—</p>
+</div>
+
+<div class="view-tabs collection-sticky plant-collection-tabs">
   <div class="plant-view-tabs" role="tablist" aria-label="Plants views">
     <button class="vt active" data-view="dashboard" id="plant-tab-dashboard" aria-controls="dashboardView" role="tab" aria-selected="true">Dashboard</button>
     <button class="vt" data-view="weather" id="plant-tab-weather" aria-controls="weatherView" role="tab" aria-selected="false">Weather</button>
@@ -863,7 +865,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="vt" href="/backyard-year/">Backyard year</a>
 </div>
 
-<div class="grid" id="dashboardView" role="tabpanel" aria-labelledby="plant-tab-dashboard" style="margin-top:16px">
+<div class="grid" id="dashboardView" data-collection-target role="tabpanel" aria-labelledby="plant-tab-dashboard" style="margin-top:16px">
 
 <div class="gallery" id="galleryPanel" style="display:none;grid-column:1/-1">
   <div class="gallery-stage" id="galleryStage">
@@ -924,7 +926,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="ghost tiny" id="colsBtn" aria-haspopup="true" aria-expanded="false">⚙ columns</button>
         <div class="cols-pop" id="colsPop" role="dialog" aria-label="Show/hide columns" style="display:none"></div>
       </span>
-      <button id="addPlantBtn" class="ghost tiny">+ Add plant</button>
+      <button id="addPlantBtn" class="ghost tiny collection-action" data-action="add">Add plant</button>
       <button id="bulkUploadBtn" class="ghost tiny">📷 Upload photos</button>
       <span style="position:relative">
         <button class="ghost tiny" id="overviewBtn" aria-haspopup="true" aria-expanded="false">✨ AI overviews</button>
@@ -1135,7 +1137,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </div>
 
-<div class="grid" id="weatherView" role="tabpanel" aria-labelledby="plant-tab-weather" style="margin-top:16px;display:none">
+<div class="grid" id="weatherView" data-collection-target role="tabpanel" aria-labelledby="plant-tab-weather" style="margin-top:16px;display:none">
   <div class="weather-view-head"><h2 id="weatherTitle" tabindex="-1">Weather</h2><p class="small">Forecasts, protection planning, rainfall estimates and weather history for your configured location.</p></div>
   <div class="panel full" id="forecastPanel">
     <h2>Forecast <button id="refreshForecast" class="ghost tiny" type="button">Refresh weather</button></h2>
@@ -1214,7 +1216,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </div>
 
-<div class="grid" id="calendarView" role="tabpanel" aria-labelledby="plant-tab-calendar" style="margin-top:16px;display:none">
+<div class="grid" id="calendarView" data-collection-target role="tabpanel" aria-labelledby="plant-tab-calendar" style="margin-top:16px;display:none">
   <div class="panel full" id="carePanel">
     <div class="care-head">
       <h2 style="margin:0">Care calendar</h2>
@@ -1257,7 +1259,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- Year view (issue #8): the whole yard on one 12-month strip, built from
      each plant's AI overview calendar (bloom, fall color, fruit, bark, bare…). -->
-<div class="grid" id="yearView" role="tabpanel" aria-labelledby="plant-tab-year" style="margin-top:16px;display:none">
+<div class="grid" id="yearView" data-collection-target role="tabpanel" aria-labelledby="plant-tab-year" style="margin-top:16px;display:none">
   <div class="panel full">
     <div class="yv-head">
       <h2>Year at a glance <span class="small" id="yvCount"></span></h2>
@@ -6991,7 +6993,14 @@ function setView(v,{historyMode='push',shortcut=null}={}){
   if(v==='weather')renderWeatherCalendar();
   document.dispatchEvent(new CustomEvent('yard-app-view',{detail:{shortcut}}));
 }
-$$('.plant-view-tabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function selectPlantTab(view){
+  setView(view);
+  const panel = document.getElementById('plant-tab-' + view);
+  if(panel.getBoundingClientRect().top <= 12){
+    document.getElementById(panel.getAttribute('aria-controls')).scrollIntoView({block:'start'});
+  }
+}
+$$('.plant-view-tabs [data-view]').forEach(b=>b.addEventListener('click',()=>selectPlantTab(b.dataset.view)));
 document.addEventListener('yard-app-navigate',event=>{
   const target=event.detail?.target;
   if(!['plants','log','calendar','weather'].includes(target))return;
@@ -7016,7 +7025,7 @@ $('.plant-view-tabs').addEventListener('keydown',e=>{
   else if(e.key==='Home')next=0;
   else if(e.key==='End')next=plantViews.length-1;
   else return;
-  e.preventDefault();setView(plantViews[next]);$('#plant-tab-'+plantViews[next]).focus();
+  e.preventDefault();selectPlantTab(plantViews[next]);$('#plant-tab-'+plantViews[next]).focus();
 });
 function plantViewFromHash(){const hash=location.hash.slice(1);return plantViews.includes(hash)?hash:hash===''?'dashboard':null;}
 function restorePlantView(){const v=plantViewFromHash();if(v)setView(v,{historyMode:'none'});}

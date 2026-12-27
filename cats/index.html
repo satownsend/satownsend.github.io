@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="collection-layout">
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
@@ -114,6 +114,7 @@ body.view-only #lightboxSubcategory{display:none!important}
 <link rel="stylesheet" href="/shared/readability.css?v=1">
 <link rel="stylesheet" href="/shared/record-links.css">
 <script src="/shared/record-links.js"></script>
+<link rel="stylesheet" href="/shared/collection-layout.css?v=1">
 </head>
 <body data-photo-section="puck">
 <!-- Google Tag Manager (noscript) -->
@@ -125,10 +126,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Header -->
   <header>
     <div>
-      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
-        <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Cats</h1>
-        <div id="siteNav"></div>
-      </div>
+      <div id="siteNav"></div>
     </div>
     <div class="row">
       <span style="position:relative">
@@ -139,17 +137,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </header>
 
-  <p style="color:var(--muted)">Meet Puck, Clovis, and Tadpole.</p>
-  <!-- Sync status -->
-  <div class="sync-row">
-    <span class="sync-dot" id="syncDot"></span>
-    <span id="syncText">loading&hellip;</span>
+  <div class="collection-title">
+    <h1>Cats</h1>
+    <div class="sync-row">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">loading&hellip;</span>
+    </div>
   </div>
 
   <!-- Owner setup note (only if the sheet id isn't set yet) -->
   <div class="setup-note" id="setupNote" style="display:none"></div>
 
-  <nav class="cat-sections" aria-label="Cats sections">
+  <nav class="cat-sections collection-sticky" aria-label="Cats sections">
     <a href="#overview" aria-current="page">Overview</a>
     <a href="#field-guide">Field Guide</a>
     <a href="#photos">Photos</a>
@@ -198,19 +197,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div id="field-guide" data-cat-section hidden>
   <section class="cat-field-guide" aria-labelledby="cat-guide-title">
-    <div class="cat-guide-heading">
+    <div class="cat-guide-heading collection-heading">
       <h2 id="cat-guide-title">Field guide</h2>
-      <button type="button" class="ghost tiny" id="cat-guide-edit" hidden>Edit profiles</button>
+      <button type="button" class="ghost tiny collection-action" id="cat-guide-edit" hidden data-action="edit">Edit profiles</button>
     </div>
-    <div class="cat-guide-profiles" id="cat-guide-profiles"></div>
-    <details class="cat-guide-compare">
-      <summary>Compare two cats</summary>
-      <div class="cat-guide-pickers">
-        <label>First cat <select id="cat-guide-first"></select></label>
-        <label>Second cat <select id="cat-guide-second"></select></label>
-      </div>
-      <div class="cat-guide-profiles" id="cat-guide-comparison"></div>
-    </details>
     <form class="cat-guide-form" id="cat-guide-form" hidden>
       <h3>Edit public profile</h3>
       <label>Cat <select name="cat"></select></label>
@@ -231,6 +221,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="button" class="ghost" id="cat-guide-cancel">Cancel</button>
       </div>
     </form>
+    <div class="cat-guide-profiles" id="cat-guide-profiles"></div>
+    <details class="cat-guide-compare">
+      <summary>Compare two cats</summary>
+      <div class="cat-guide-pickers">
+        <label>First cat <select id="cat-guide-first"></select></label>
+        <label>Second cat <select id="cat-guide-second"></select></label>
+      </div>
+      <div class="cat-guide-profiles" id="cat-guide-comparison"></div>
+    </details>
     <p id="cat-guide-status" role="status"></p>
   </section>
 
@@ -240,6 +239,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="cat-food" id="food-notebook" aria-labelledby="cat-food-title">
     <h2 id="cat-food-title">Food notebook</h2>
     <aside id="cat-feeding-reminders" class="cat-medical-panel" hidden aria-label="Private feeding reminders"></aside>
+    <div id="cat-food-editor" class="cat-food-editor" hidden>
+      <details id="cat-food-details">
+        <summary id="cat-food-form-title" class="collection-action" data-action="add">Add a food</summary>
+        <form id="cat-food-add">
+          <label>Brand <input type="text" name="brand" required maxlength="100"></label>
+          <label>Flavor or recipe <input type="text" name="flavor" required maxlength="100"></label>
+          <label>Type <select name="type"><option>Wet</option><option>Dry</option><option>Treat</option></select></label>
+          <label>Format or texture <input type="text" name="texture" list="cat-food-formats" placeholder="e.g. Freeze-dried, pâté, shreds" maxlength="100"></label>
+          <datalist id="cat-food-formats"><option value="Freeze-dried"><option value="Pâté"><option value="Shreds"><option value="Kibble"></datalist>
+          <label>Notes (optional, public) <textarea name="notes" rows="2" maxlength="500" placeholder="e.g. All Life Stages"></textarea></label>
+          <label>Label photo (optional, public)
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+          </label>
+          <button type="submit">Save food</button>
+          <button type="button" class="ghost" id="cat-food-cancel" hidden>Cancel edit</button>
+        </form>
+      </details>
+      <details>
+        <summary class="collection-action" data-action="add">Log a reaction</summary>
+        <form id="cat-food-log">
+          <label>Food <select name="food" required></select></label>
+          <label>Cat <select name="cat"><option>Clovis</option><option>Tadpole</option><option>Puck</option></select></label>
+          <label>Date (optional) <input type="date" name="date"></label>
+          <label>Reaction <select name="reaction"><option>Loved it</option><option>Ate some</option><option value="Passed">Didn't Like</option></select></label>
+          <button type="submit">Save reaction</button>
+        </form>
+      </details>
+      <p id="cat-food-save-status" role="status"></p>
+    </div>
     <div class="cat-food-controls">
       <label>Food type
         <select id="cat-food-type">
@@ -267,35 +295,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <thead><tr><th scope="col">Food</th><th scope="col">Clovis</th><th scope="col">Tadpole</th></tr></thead>
       <tbody id="cat-food-list"></tbody>
     </table>
-    <div id="cat-food-editor" class="cat-food-editor" hidden>
-      <details id="cat-food-details">
-        <summary id="cat-food-form-title">Add a food</summary>
-        <form id="cat-food-add">
-          <label>Brand <input type="text" name="brand" required maxlength="100"></label>
-          <label>Flavor or recipe <input type="text" name="flavor" required maxlength="100"></label>
-          <label>Type <select name="type"><option>Wet</option><option>Dry</option><option>Treat</option></select></label>
-          <label>Format or texture <input type="text" name="texture" list="cat-food-formats" placeholder="e.g. Freeze-dried, pâté, shreds" maxlength="100"></label>
-          <datalist id="cat-food-formats"><option value="Freeze-dried"><option value="Pâté"><option value="Shreds"><option value="Kibble"></datalist>
-          <label>Notes (optional, public) <textarea name="notes" rows="2" maxlength="500" placeholder="e.g. All Life Stages"></textarea></label>
-          <label>Label photo (optional, public)
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-          </label>
-          <button type="submit">Save food</button>
-          <button type="button" class="ghost" id="cat-food-cancel" hidden>Cancel edit</button>
-        </form>
-      </details>
-      <details>
-        <summary>Log a reaction</summary>
-        <form id="cat-food-log">
-          <label>Food <select name="food" required></select></label>
-          <label>Cat <select name="cat"><option>Clovis</option><option>Tadpole</option><option>Puck</option></select></label>
-          <label>Date (optional) <input type="date" name="date"></label>
-          <label>Reaction <select name="reaction"><option>Loved it</option><option>Ate some</option><option value="Passed">Didn't Like</option></select></label>
-          <button type="submit">Save reaction</button>
-        </form>
-      </details>
-      <p id="cat-food-save-status" role="status"></p>
-    </div>
   </section>
 
   </div>
@@ -342,7 +341,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="cat-medical-owner" hidden>
       <div class="cat-medical-controls">
         <label>Cat <select id="cat-medical-filter"><option>Clovis</option><option>Tadpole</option><option>Puck</option></select></label>
-        <button type="button" id="cat-medical-add">Add record</button>
+        <button type="button" id="cat-medical-add" class="collection-action" data-action="add">Add record</button>
       </div>
       <form id="cat-medical-form" class="cat-medical-panel" hidden>
         <h3 id="cat-medical-form-title">Add record</h3>
@@ -387,9 +386,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- Photo wall: images sit directly on the page. -->
   <div class="photo-wall">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0">Photos</h2>
-      <button id="addPhotosBtn" class="tiny">+ Add Photos</button>
+    <div class="collection-heading">
+      <h2>Photos</h2>
+      <button id="addPhotosBtn" class="tiny collection-action" data-action="add">Add photos</button>
     </div>
     <div class="filter-row" style="margin-bottom:12px">
       <input type="search" id="searchBox" placeholder="Search photos&hellip;">
@@ -406,8 +405,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <!-- Stats -->
-  <div class="panel" id="statsPanel" style="margin-top:16px">
-    <h2>Stats</h2>
+  <div class="collection-section collection-section--stats" id="statsPanel">
+    <div class="collection-heading"><h2 tabindex="-1" data-collection-target id="collection-stats">Stats</h2></div>
     <div class="grid3" id="statsCards"></div>
     <div class="grid2" style="margin-top:20px">
       <div>
@@ -540,10 +539,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="/shared/photo-sections.js?v=3"></script>
 <script src="/shared/cat-memories.js" defer></script>
 <script src="/shared/cat-field-guide.js?v=4" defer></script>
-<script src="/shared/cat-food-notebook.js?v=9" defer></script>
+<script src="/shared/cat-food-notebook.js?v=10" defer></script>
 <script src="/shared/cat-medical.js?v=2" defer></script>
 <script src="/shared/cat-fountain.js?v=2" defer></script>
 <script src="/shared/photography-gallery.js?v=8"></script>
-<script src="/shared/cat-overview.js?v=1" defer></script>
+<script src="/shared/cat-overview.js?v=2" defer></script>
 </body>
 </html>

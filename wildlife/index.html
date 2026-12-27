@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="collection-layout">
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
@@ -159,6 +159,7 @@ body.view-only #lightboxCaption{display:none!important}
 <link rel="stylesheet" href="/shared/readability.css?v=1">
 <link rel="stylesheet" href="/shared/record-links.css">
 <script src="/shared/record-links.js"></script>
+<link rel="stylesheet" href="/shared/collection-layout.css?v=1">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -170,10 +171,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Header -->
   <header>
     <div>
-      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
-        <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Wildlife</h1>
-        <div id="siteNav"></div>
-      </div>
+      <div id="siteNav"></div>
     </div>
     <div class="row">
       <span style="position:relative">
@@ -184,10 +182,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </header>
 
-  <!-- Sync status -->
-  <div class="sync-row">
-    <span class="sync-dot" id="syncDot"></span>
-    <span id="syncText">loading&hellip;</span>
+  <div class="collection-title">
+    <h1>Wildlife</h1>
+    <div class="sync-row">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">loading&hellip;</span>
+    </div>
   </div>
 
   <!-- Gallery -->
@@ -204,11 +204,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
+  <nav class="collection-jumps collection-sticky" aria-label="On this page">
+    <a href="#sightings">Sightings</a>
+    <a href="#sighting-calendar">Calendar</a>
+    <a href="#life-list">Life list</a>
+    <a href="#seasonal-patterns">Seasonal patterns</a>
+    <a href="#collection-stats">Stats</a>
+  </nav>
+
   <!-- Sighting list -->
   <div class="panel">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0">Sightings</h2>
-      <button id="addSightingBtn" class="tiny">+ Log Sighting</button>
+    <div class="collection-heading">
+      <h2 id="sightings" tabindex="-1" data-collection-target>Sightings</h2>
+      <button id="addSightingBtn" class="tiny collection-action" data-action="add">Log sighting</button>
     </div>
     <div class="filter-row">
       <input type="search" id="searchBox" placeholder="Search sightings&hellip;">
@@ -235,7 +243,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Calendar -->
   <div class="panel" style="margin-top:16px">
     <div class="cal-header">
-      <h2 style="margin:0">Calendar</h2>
+      <h2 id="sighting-calendar" tabindex="-1" data-collection-target>Calendar</h2>
       <div class="cal-nav">
         <button class="ghost tiny" id="calPrev">&lsaquo;</button>
         <span id="calLabel" style="min-width:120px;text-align:center;font-size:14px;font-weight:600;padding:0 8px"></span>
@@ -248,7 +256,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Life List -->
   <div class="panel" style="margin-top:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <h2 style="margin:0">Life List</h2>
+      <h2 id="life-list" tabindex="-1" data-collection-target>Life list</h2>
       <span id="lifeListCount" style="color:var(--muted);font-size:13px"></span>
     </div>
     <ul class="life-list" id="lifeList"></ul>
@@ -256,13 +264,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- Seasonal Patterns -->
   <div class="panel" style="margin-top:16px">
-    <h2>Seasonal patterns</h2>
+    <h2 id="seasonal-patterns" tabindex="-1" data-collection-target>Seasonal patterns</h2>
     <div class="season-grid" id="seasonGrid"></div>
   </div>
 
   <!-- Stats -->
-  <div class="panel" id="statsPanel" style="margin-top:16px">
-    <h2>Stats</h2>
+  <div class="collection-section collection-section--stats" id="statsPanel">
+    <div class="collection-heading"><h2 tabindex="-1" data-collection-target id="collection-stats">Stats</h2></div>
     <div class="grid3" id="statsCards"></div>
     <div class="grid2" style="margin-top:20px">
       <div>
@@ -1066,7 +1074,7 @@ function renderSightingLog(species){
       ${s.notes?`<div class="se-notes">${escapeHtml(s.notes)}</div>`:''}
       <button type="button" class="ghost tiny" data-copy-sighting>Copy link</button>
       <div class="se-actions edit-row">
-        <button class="ghost tiny" data-edit-sighting="${escapeHtml(s.id)}">Edit</button>
+        <button class="ghost tiny collection-action" data-action="edit" data-edit-sighting="${escapeHtml(s.id)}">Edit</button>
         <button class="ghost tiny" style="color:#f59a8a" data-delete-sighting="${escapeHtml(s.id)}">Delete</button>
       </div>
     </li>

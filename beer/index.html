@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="collection-layout">
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
@@ -98,6 +98,7 @@ body.view-only #lightboxCaption{display:none!important}
 <link rel="stylesheet" href="/shared/readability.css?v=1">
 <link rel="stylesheet" href="/shared/record-links.css">
 <script src="/shared/record-links.js"></script>
+<link rel="stylesheet" href="/shared/collection-layout.css?v=1">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -109,10 +110,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Header -->
   <header>
     <div>
-      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
-        <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Beer</h1>
-        <div id="siteNav"></div>
-      </div>
+      <div id="siteNav"></div>
     </div>
     <div class="row">
       <span style="position:relative">
@@ -123,17 +121,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </header>
 
-  <!-- Sync status -->
-  <div class="sync-row">
-    <span class="sync-dot" id="syncDot"></span>
-    <span id="syncText">loading…</span>
+  <div class="collection-title">
+    <h1>Beer</h1>
+    <div class="sync-row">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">loading…</span>
+    </div>
   </div>
+
+  <nav class="collection-jumps collection-sticky" aria-label="On this page">
+    <a href="#brew-log">Brew log</a>
+    <a href="#collection-stats">Stats</a>
+  </nav>
 
   <!-- Brew list -->
   <div class="panel">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0">Brew log</h2>
-      <button id="addBrewBtn" class="tiny">+ New Brew</button>
+    <div class="collection-heading">
+      <h2 id="brew-log" tabindex="-1" data-collection-target>Brew log</h2>
+      <button id="addBrewBtn" class="tiny collection-action" data-action="add">New brew</button>
     </div>
     <div class="filter-row">
       <input type="search" id="searchBox" placeholder="Search brews…">
@@ -159,8 +164,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <!-- Stats -->
-  <div class="panel" id="statsPanel" style="margin-top:16px">
-    <h2>Stats</h2>
+  <div class="collection-section collection-section--stats" id="statsPanel">
+    <div class="collection-heading"><h2 tabindex="-1" data-collection-target id="collection-stats">Stats</h2></div>
     <div class="grid3" id="statsCards"></div>
     <div class="grid3" style="margin-top:20px">
       <div>

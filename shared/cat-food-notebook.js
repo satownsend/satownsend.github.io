@@ -151,8 +151,9 @@
       node.append(details);
     }
     if(isGsAuthed()){
-      const edit = element('button','Edit food','ghost tiny cat-food-edit');
+      const edit = element('button','Edit food','ghost tiny cat-food-edit collection-action');
       edit.type = 'button';
+      edit.dataset.action = 'edit';
       edit.setAttribute('aria-label','Edit ' + foodLabel(food));
       edit.addEventListener('click', () => {
         if(saving) return;
@@ -164,6 +165,7 @@
           addForm.elements[field].value = food[field] || '';
         }
         formTitle.textContent = 'Edit food';
+        formTitle.dataset.action = 'edit';
         cancelEdit.hidden = false;
         saveStatus.textContent = '';
         foodDetails.open = true;
@@ -253,6 +255,7 @@
     uploadedLabel = null;
     addForm.reset();
     formTitle.textContent = 'Add a food';
+    formTitle.dataset.action = 'add';
     cancelEdit.hidden = true;
   }
 

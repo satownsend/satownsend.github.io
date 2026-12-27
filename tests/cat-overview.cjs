@@ -6,7 +6,7 @@ const source = fs.readFileSync('shared/cat-overview.js','utf8');
 const html = fs.readFileSync('cats/index.html','utf8');
 const sections = ['overview','field-guide','photos','food','toys','care'];
 const panels = sections.map(id => ({
-  id, hidden:true, closest(){ return this; }, matches(){ return true; },
+  id, hidden:true, closest(){ return this; }, scrollIntoView(){},
 }));
 const byId = Object.fromEntries(panels.map(panel => [panel.id,panel]));
 byId['medical-records'] = {
@@ -54,6 +54,9 @@ for(const section of sections){
   events.popstate();
   verify(section);
 }
+location.hash = '#food';
+events.hashchange();
+verify('food');
 location.hash = '#medical-records';
 events.hashchange();
 verify('care');

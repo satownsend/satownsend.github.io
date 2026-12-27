@@ -23,6 +23,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/shared/cat-food-notebook.css?v=5">
 <link rel="stylesheet" href="/shared/cat-memories.css">
 <link rel="stylesheet" href="/shared/cat-medical.css">
+<link rel="stylesheet" href="/shared/cat-overview.css?v=1">
 <script src="/shared/themes.js"></script>
 <script defer src="/shared/nav.js?v=app-1"></script>
 <script defer src="/shared/chat.js"></script>
@@ -138,7 +139,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </header>
 
-  <p style="color:var(--muted)">Photos and videos of the cats, all in one place.</p>
+  <p style="color:var(--muted)">Meet Puck, Clovis, and Tadpole.</p>
   <!-- Sync status -->
   <div class="sync-row">
     <span class="sync-dot" id="syncDot"></span>
@@ -148,12 +149,54 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Owner setup note (only if the sheet id isn't set yet) -->
   <div class="setup-note" id="setupNote" style="display:none"></div>
 
+  <nav class="cat-sections" aria-label="Cats sections">
+    <a href="#overview" aria-current="page">Overview</a>
+    <a href="#field-guide">Field Guide</a>
+    <a href="#photos">Photos</a>
+    <a href="#food">Food</a>
+    <a href="#toys">Toys</a>
+    <a href="#care">Care</a>
+  </nav>
+
+  <div id="overview" data-cat-section>
+    <section class="cat-overview-block" aria-labelledby="cat-overview-portraits-title">
+      <h2 id="cat-overview-portraits-title">Meet the cats</h2>
+      <div class="cat-portrait-grid" id="cat-overview-portraits"></div>
+    </section>
+
   <section class="cat-memories" aria-labelledby="cat-memories-title">
     <h2 id="cat-memories-title">On this day</h2>
     <p id="cat-memories-empty">Looking for memories…</p>
     <div id="cat-memories-list" class="cat-memories-list"></div>
   </section>
 
+    <section class="cat-overview-block" aria-labelledby="cat-recent-title">
+      <div class="cat-overview-heading">
+        <h2 id="cat-recent-title">Recent photos</h2>
+        <a href="#photos">All photos</a>
+      </div>
+      <p id="cat-recent-status">Loading photos…</p>
+      <div class="cat-recent-grid" id="cat-recent-photos"></div>
+    </section>
+    <section class="cat-overview-block" aria-labelledby="cat-favorites-title">
+      <div class="cat-overview-heading">
+        <h2 id="cat-favorites-title">Food favorites</h2>
+        <a href="#food">Food notebook</a>
+      </div>
+      <p id="cat-favorites-status">Loading favorites…</p>
+      <ul id="cat-overview-favorites"></ul>
+    </section>
+    <section class="cat-overview-block" id="cat-upcoming-care" aria-labelledby="cat-upcoming-title" hidden>
+      <div class="cat-overview-heading">
+        <h2 id="cat-upcoming-title">Upcoming care</h2>
+        <a href="#care">Care</a>
+      </div>
+      <p id="cat-overview-fountain" hidden></p>
+      <ul id="cat-overview-medical" hidden></ul>
+    </section>
+  </div>
+
+  <div id="field-guide" data-cat-section hidden>
   <section class="cat-field-guide" aria-labelledby="cat-guide-title">
     <div class="cat-guide-heading">
       <h2 id="cat-guide-title">Field guide</h2>
@@ -191,6 +234,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p id="cat-guide-status" role="status"></p>
   </section>
 
+  </div>
+
+  <div id="food" data-cat-section hidden>
   <section class="cat-food" id="food-notebook" aria-labelledby="cat-food-title">
     <h2 id="cat-food-title">Food notebook</h2>
     <aside id="cat-feeding-reminders" class="cat-medical-panel" hidden aria-label="Private feeding reminders"></aside>
@@ -252,6 +298,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  </div>
+
+  <section id="toys" data-cat-section aria-labelledby="cat-toys-title" hidden>
+    <h2 id="cat-toys-title">Toys</h2>
+    <p>Toy trials are planned.</p>
+  </section>
+
+  <div id="care" data-cat-section hidden>
   <section class="cat-food" id="fountain-filter" aria-labelledby="cat-fountain-title">
     <h2 id="cat-fountain-title">Fountain filter</h2>
     <p>Veken C1 · 108 oz. The <a href="https://www.amazon.com/dp/B0FPFZ3C5K">product listing</a> calls for replacing the filter and pre-filter sponge every two weeks.</p>
@@ -314,6 +368,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  </div>
+
+  <div id="photos" data-cat-section hidden>
   <!-- Gallery -->
   <div class="gallery" id="galleryPanel" style="display:none">
     <div class="gallery-stage" id="galleryStage">
@@ -369,6 +426,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div></div>
     </div>
+  </div>
+
   </div>
 
   <!-- Bottom settings -->
@@ -480,10 +539,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="/shared/media-storage.js"></script>
 <script src="/shared/photo-sections.js?v=3"></script>
 <script src="/shared/cat-memories.js" defer></script>
-<script src="/shared/cat-field-guide.js?v=3" defer></script>
-<script src="/shared/cat-food-notebook.js?v=8" defer></script>
-<script src="/shared/cat-medical.js" defer></script>
-<script src="/shared/cat-fountain.js" defer></script>
-<script src="/shared/photography-gallery.js?v=7"></script>
+<script src="/shared/cat-field-guide.js?v=4" defer></script>
+<script src="/shared/cat-food-notebook.js?v=9" defer></script>
+<script src="/shared/cat-medical.js?v=2" defer></script>
+<script src="/shared/cat-fountain.js?v=2" defer></script>
+<script src="/shared/photography-gallery.js?v=8"></script>
+<script src="/shared/cat-overview.js?v=1" defer></script>
 </body>
 </html>

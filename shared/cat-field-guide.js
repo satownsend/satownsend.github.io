@@ -33,18 +33,33 @@
     return node;
   }
 
+  function portraitFor(cat){
+    const photos = photosFor(cat);
+    return photos.find(photo => photo.key === profiles.get(cat)?.portrait) || photos[0];
+  }
+
+  function portraitImage(photo, alt, className){
+    const image = element('img','',className);
+    image.alt = alt;
+    image.src = r2PublicUrl(photo.key.split('/').map(encodeURIComponent).join('/'));
+    image.loading = 'lazy';
+    return image;
+  }
+
+  function overviewPortrait(cat){
+    const link = element('a','','cat-overview-portrait');
+    link.href = '#field-guide';
+    const portrait = portraitFor(cat);
+    if(portrait) link.append(portraitImage(portrait,''));
+    link.append(element('strong',cat));
+    return link;
+  }
+
   function card(cat){
     const profile = profiles.get(cat) || {};
-    const photos = photosFor(cat);
-    const portrait = photos.find(photo => photo.key === profile.portrait) || photos[0];
-    const article = element('article', '', 'cat-guide-card');
-    if(portrait){
-      const img = element('img', '', 'cat-guide-portrait');
-      img.alt = 'Portrait of ' + cat;
-      img.src = r2PublicUrl(portrait.key.split('/').map(encodeURIComponent).join('/'));
-      img.loading = 'lazy';
-      article.append(img);
-    }
+    const portrait = portraitFor(cat);
+    const article = element('article','','cat-guide-card');
+    if(portrait) article.append(portraitImage(portrait,'Portrait of ' + cat,'cat-guide-portrait'));
     const copy = element('div', '', 'cat-guide-copy');
     copy.append(element('h3', cat));
     if(profile.intro) copy.append(element('p', profile.intro));
@@ -78,6 +93,7 @@
   }
 
   function render(){
+    $('#cat-overview-portraits').replaceChildren(...cats.map(overviewPortrait));
     $('#cat-guide-profiles').replaceChildren(...cats.map(card));
     renderComparison();
     edit.hidden = !isGsAuthed();

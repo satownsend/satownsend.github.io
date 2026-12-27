@@ -175,8 +175,27 @@
     return row;
   }
 
+  function renderFavorites(foods){
+    const summaries = [];
+    for(const cat of cats){
+      const favorites = foods.map(food => ({food, tasting:latest(food,cat)}))
+        .filter(({tasting}) => tasting?.reaction === 'Loved it')
+        .sort((a,b) => b.tasting.date.localeCompare(a.tasting.date))
+        .slice(0,3);
+      if(!favorites.length) continue;
+      const row = element('li');
+      row.append(element('strong',cat), ' · ', favorites.map(({food}) => foodLabel(food)).join('; '));
+      summaries.push(row);
+    }
+    $('#cat-overview-favorites').replaceChildren(...summaries);
+    const status = $('#cat-favorites-status');
+    status.hidden = Boolean(summaries.length);
+    status.textContent = 'No favorites logged yet.';
+  }
+
   function render(){
     const foods = readNotebook();
+    renderFavorites(foods);
     const selectedFormat = formatFilter.value;
     const formats = new Map([['freeze-dried','Freeze-dried']]);
     for(const food of foods){
@@ -337,6 +356,7 @@
     } catch(error){
       // The public tab is created on the first signed-in save.
       status.textContent = isGsAuthed() ? 'Could not load the notebook. Reload to try again.' : 'No foods are available yet.';
+      $('#cat-favorites-status').textContent = 'Food favorites are unavailable.';
       console.warn('Could not load the food notebook',error);
     }
   }

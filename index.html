@@ -25,8 +25,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script defer src="/shared/nav.js?v=collections-1"></script>
 <script defer src="/shared/gauth.js"></script>
 <script defer src="/shared/chat.js"></script>
+<link rel="stylesheet" href="/shared/discover.css?v=1">
+<script defer src="/backyard-year/model.js?v=1"></script>
+<script defer src="/timeline/model.js?v=1"></script>
+<script defer src="/timeline/source.js?v=1"></script>
+<script defer src="/shared/discover.js?v=1"></script>
 <style>
-.home-timeline-link{margin:16px 0 0;text-align:right}
+.home-timeline-link{margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 16px}
 .home-timeline-link a{display:inline-flex;align-items:center;gap:.45em;min-height:44px;color:var(--accent);font-weight:600;text-underline-offset:.25em}
 /* ── Hero: the combined slideshow (issue #51) bled edge to edge, with the
    site's name over it. Photos are the point of the site, so they lead. ── */
@@ -135,7 +140,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button class="hg-nav next" id="hgNext" aria-label="Next">&#8250;</button>
   </div>
 
-  <p class="home-timeline-link"><a href="/timeline/">Browse the site timeline <span aria-hidden="true">→</span></a></p>
+  <div class="home-timeline-link">
+    <a href="/timeline/">Browse the site timeline <span aria-hidden="true">→</span></a>
+    <button type="button" class="ghost discover-trigger" aria-haspopup="dialog" data-discover>Take me somewhere interesting</button>
+  </div>
 
   <div class="cards">
     <a class="card featured" href="/backyard/">

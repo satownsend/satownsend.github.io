@@ -21,7 +21,7 @@
     const target = document.getElementById(location.hash.slice(1));
     if(!target?.closest('[data-cat-section]')) return;
     // The browser may try to scroll before revealing a previously hidden panel.
-    (target.matches('[data-cat-section]') ? nav : target).scrollIntoView();
+    target.scrollIntoView({block:'start'});
   });
   window.addEventListener('popstate',showSection);
   showSection();

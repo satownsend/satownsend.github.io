@@ -8,6 +8,7 @@
   const list = $('#cat-medical-list');
   const reminders = $('#cat-feeding-reminders');
   const form = $('#cat-medical-form');
+  const upcoming = $('#cat-overview-medical');
   let records = [];
   let editing = null;
   let busy = false;
@@ -21,6 +22,9 @@
     reminders.hidden = true;
     reminders.replaceChildren();
     list.replaceChildren();
+    upcoming.replaceChildren();
+    upcoming.hidden = true;
+    document.dispatchEvent(new Event('cat-upcoming-care-changed'));
     status.textContent = '';
   }
 
@@ -61,6 +65,21 @@
   }
 
   function render(){
+    const today = ymdLocal(new Date());
+    const visitTypes = ['Vet visit','Vaccination','Medication'];
+    const scheduled = records.filter(record => record.date >= today && visitTypes.includes(record.type))
+      .sort((a,b) => a.date.localeCompare(b.date))
+      .slice(0,5);
+    upcoming.replaceChildren(...scheduled.map(record => {
+      const row = element('li');
+      const date = element('time',record.date);
+      date.dateTime = record.date;
+      row.append(date, ' · ' + record.cat + ' · ' + record.title);
+      return row;
+    }));
+    upcoming.hidden = !scheduled.length;
+    document.dispatchEvent(new Event('cat-upcoming-care-changed'));
+
     list.replaceChildren();
     const visible = records.filter(record => record.cat === filter.value);
     for(const record of visible){

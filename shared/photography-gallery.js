@@ -383,7 +383,7 @@ function advanceGallery(step){
   showGalleryPhoto(gallery.pool[gallery.idx]);
 }
 function startGallery(){
-  if(!gallery.pool.length || gallery.timer) return;
+  if(!gallery.pool.length || gallery.timer || $('#galleryPanel').closest('[hidden]')) return;
   showGalleryPhoto(gallery.pool[gallery.idx]);
   gallery.timer = setInterval(()=>{ if(!gallery.paused) advanceGallery(1); }, 5000);
 }

@@ -50,15 +50,20 @@
     const current = schedule(rows,ymdLocal(new Date()));
     const interval = current.days + (current.days === 1 ? ' day' : ' days') + (current.configured ? '' : ' (starting interval)');
     intervalField.value = current.days;
+    const overview = $('#cat-overview-fountain');
     if(current.due){
       const count = Math.abs(current.remaining);
       const amount = count + (count === 1 ? ' day' : ' days');
       const until = current.remaining === 0 ? 'due today' : current.remaining < 0 ? amount + ' overdue' : 'in ' + amount;
       status.textContent = 'Last changed ' + pretty(current.changes[0]) + ' · Next change ' +
         pretty(current.due) + ' (' + until + ') · Every ' + interval;
+      overview.textContent = 'Fountain filter · ' + pretty(current.due) + ' (' + until + ')';
     } else {
       status.textContent = 'Every ' + interval + ' · Log the last filter change to see when the next one is due.';
     }
+    overview.hidden = editor.hidden || !current.due;
+    if(overview.hidden) overview.textContent = '';
+    document.dispatchEvent(new Event('cat-upcoming-care-changed'));
     const items = current.changes.map(date => {
       const item = document.createElement('li');
       item.textContent = pretty(date);

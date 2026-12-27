@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08191c">
+  <meta name="description" content="Browse dated photos and milestones from the satownsend.com collections.">
+  <title>Timeline · satownsend.com</title>
+  <link rel="stylesheet" href="/shared/styles.css?v=readability-1">
+  <link rel="stylesheet" href="/timeline/style.css?v=1">
+  <script src="/shared/themes.js" defer></script>
+  <script src="/shared/nav.js?v=collections-1" defer></script>
+  <script src="/shared/photo-sections.js?v=3" defer></script>
+  <script src="/backyard-year/model.js?v=1" defer></script>
+  <script src="/timeline/model.js?v=1" defer></script>
+  <script src="/timeline/app.js?v=1" defer></script>
+</head>
+<body>
+<div class="wrap timeline-wrap">
+  <header class="timeline-site-header">
+    <div id="siteNav"></div>
+  </header>
+  <main>
+    <div class="timeline-intro">
+      <h1>Timeline</h1>
+      <p>Photos and milestones from the garden, the cats, and the rest of the collections.</p>
+    </div>
+    <form class="timeline-controls" aria-label="Filter timeline">
+      <label>Year <select id="timeline-year" disabled></select></label>
+      <label>Month <select id="timeline-month" disabled></select></label>
+      <label>Collection <select id="timeline-collection" disabled></select></label>
+    </form>
+    <p class="timeline-status" id="timeline-status" role="status">Loading timeline…</p>
+    <div id="timeline-warning" hidden>
+      <p id="timeline-warning-text"></p>
+      <button type="button" class="ghost" id="timeline-retry">Retry loading records</button>
+    </div>
+    <div id="timeline-results" aria-busy="true"></div>
+    <div class="timeline-more"><button type="button" class="ghost" id="timeline-more" hidden>Show older entries</button></div>
+    <noscript><p>Enable JavaScript to browse the timeline.</p></noscript>
+  </main>
+</div>
+</body>
+</html>
